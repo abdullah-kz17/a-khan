@@ -41,3 +41,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.example
+
+# Original Storyset source files: licence allows use on the website, not redistribution.
+# They stay on this computer only; the site uses the WebP copies in public/images/illustrations.
+design-assets/unused-illustrations/
+design-assets/storyset-added/
+
+# Empty placeholder
+CLAUDE.md

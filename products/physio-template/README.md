@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# A-Khan Physiotherapy & Kinetic Expert Clinic — website
 
-## Getting Started
+Next.js 15 (App Router) site for akhanphysio.com. Almost everything is server-rendered and static; the only client
+JavaScript is the mobile menu, booking form, gallery lightbox and analytics.
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # add RESEND_API_KEY to test real booking emails
+npm run dev                  # http://localhost:3000
+npm run lint && npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where to edit content
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All facts and copy live in `src/content/` — pages read from these files, so you rarely touch page code.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| File | What it holds |
+| --- | --- |
+| `clinic.ts` | **Single source of truth**: name, address, phones, WhatsApp, hours, Google rating, map links, doctors, navigation. Keep identical to Google Business Profile. |
+| `services.ts` | One entry per service → `/services/[slug]` |
+| `conditions.ts` | One entry per condition → `/conditions/[slug]` (includes red-flag warnings) |
+| `posts.ts` | Health guides → `/blog/[slug]` (author, medical reviewer, dates) |
+| `faqs.ts` | General FAQ → `/faq` and the home page |
+| `reviews.ts` | Real Google reviews, copied verbatim. Never write or edit reviews. |
+| `gallery.ts` | Clinic photos + alt text (files in `public/images/clinic/`) |
 
-## Learn More
+Adding a service, condition, doctor or guide automatically adds its page, sitemap entry, schema and `llms.txt` line.
+If you add a **service**, also add its slug/name to `BOOKING_SERVICES` in `src/lib/booking.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+Common updates:
+- **Google rating/count** → `CLINIC.google` in `clinic.ts`
+- **Hours** → `CLINIC.hours` in `clinic.ts` **and** `TIME_SLOTS` in `src/lib/booking.ts`
+- **Dr. Aniqa's photo** → save as `public/images/clinic/dr-aniqa-aslam.jpg` and set `photo` in `clinic.ts`
+- **Review link** → replace `CLINIC.google.reviewUrl` with the "Ask for reviews" link from Google Business Profile
+- After editing page content, bump `CONTENT_UPDATED` in `src/app/sitemap.ts`
+- **Service / condition images** → each entry's `illustration` field in `services.ts` / `conditions.ts`. It shows on the card and in the page hero. To use a real clinic photo instead, save it in `public/images/clinic/` and point `illustration` at it.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Illustrations
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`public/images/illustrations/` holds two kinds of image:
+- **Storyset** (free licence, credit required): kept by the "Illustrations by Storyset" link in the footer. Don't remove that link while any of them is used. Don't bundle them into a template sold to other clinics.
+- **Clinic's own** (`heel-pain`, `elbow-pain`, `facial-palsy`, `jaw-pain`): drawn as SVG in `design-assets/illustrations-src/build.mjs`. Edit and run `node design-assets/illustrations-src/build.mjs` to rebuild them. Replace any of them with a Storyset PNG when a good match turns up.
+- Original Storyset PNGs are kept in `design-assets/unused-illustrations/` and `design-assets/storyset-added/` (not deployed). Convert new ones to WebP (≈800px) before adding them to `public/`.
 
-## Deploy on Vercel
+## Bookings
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`POST /api/booking` validates the request and emails it to the clinic inbox through Resend. **Nothing is stored on
+the website.** If the patient gives an email, they get an acknowledgement. Spam protection: honeypot field, minimum
+fill time, per-IP rate limit. If sending fails, the form offers a pre-filled WhatsApp message instead.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Environment variables
+
+See `.env.example`. Required in production: `RESEND_API_KEY` (after verifying akhanphysio.com in Resend).
+Optional: `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_CLARITY_ID`, `NEXT_PUBLIC_GSC_VERIFICATION`, `NEXT_PUBLIC_BING_VERIFICATION`.
+
+## Analytics events
+
+`booking_submitted`, `booking_failed`, `form_start`, `phone_click`, `whatsapp_click`, `directions_click`, `cta_click`.
+In GA4 → Admin → Events, mark `booking_submitted`, `phone_click` and `whatsapp_click` as **Key events**.
+
+## SEO built in
+
+Per-page titles/descriptions/canonicals (`src/lib/seo.ts`), JSON-LD graph (`src/lib/schema.ts`: MedicalClinic +
+Physiotherapy, Person for each doctor, MedicalTherapy, MedicalWebPage, Article, FAQPage, BreadcrumbList),
+generated `sitemap.xml`, `robots.txt`, `llms.txt`, 1200×630 Open Graph image, icons and web manifest.
+Security headers (CSP, HSTS, etc.) are in `next.config.ts`.
+
+`design-assets/` holds archived images and the previous components; it is not deployed.

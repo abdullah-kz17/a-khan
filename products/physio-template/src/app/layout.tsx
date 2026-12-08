@@ -1,126 +1,67 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { CLINIC, SITE_URL } from "@/content/clinic";
+import { clinicSchema, websiteSchema } from "@/lib/schema";
+import { JsonLd } from "@/components/ui";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import ContactShortcuts from "@/components/ContactShortcuts";
+import Analytics from "@/components/Analytics";
 
-const outfit = Outfit({ 
-  subsets: ["latin"], 
-  variable: "--font-heading" 
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-body",
-});
-
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-heading", display: "swap" });
+const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://akhanphysio.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "A-Khan Physiotherapy & Kinetic Expert Clinic | Best Physiotherapist in Lahore",
-    template: "%s | A-Khan Physiotherapy"
+    default: "Physiotherapist in Lahore – A-Khan Physio & Chiropractic",
+    template: "%s | A-Khan Physio",
   },
-  description: "Experience premium medical care at A-Khan Clinic. Dr. Moez Khan offers specialized physiotherapy, chiropractic care, and rehabilitation in Lahore. Book your appointment today.",
-  keywords: ["Physiotherapy Lahore", "Chiropractor Lahore", "Dr Moez Khan", "Back Pain Treatment", "Sciatica Treatment", "Stroke Rehabilitation", "Sports Injury Clinic", "Best Physiotherapist in Lahore"],
-  authors: [{ name: "Dr. Moez Khan" }],
-  creator: "Pixelync",
+  description:
+    "Physiotherapy & chiropractic clinic in Fateh Garh, Lahore. Male & female DPT doctors for back pain, sciatica, sports injuries & stroke rehab. Home visits.",
+  applicationName: CLINIC.shortName,
+  authors: [{ name: "Dr. Moez Khan", url: `${SITE_URL}/doctors/dr-moez-khan` }],
   openGraph: {
     type: "website",
-    locale: "en_US",
-    url: "https://akhanphysio.com",
-    title: "A-Khan Physiotherapy & Kinetic Expert Clinic",
-    description: "Leading physiotherapy and chiropractic clinic in Lahore. Expert care for pain relief, rehabilitation, and mobility.",
-    siteName: "A-Khan Physiotherapy",
-    images: [
-      {
-        url: "/images/owner-pic.jpeg",
-        width: 800,
-        height: 1000,
-        alt: "Dr. Moez Khan - A-Khan Physiotherapy",
-      },
-    ],
+    locale: "en_PK",
+    siteName: CLINIC.name,
+    url: SITE_URL,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "A-Khan Physiotherapy | Expert Care in Lahore",
-    description: "Relief from pain and mobility issues with Dr. Moez Khan. Top-rated physiotherapy and chiropractic services.",
-    images: ["/images/owner-pic.jpeg"],
-  },
+  twitter: { card: "summary_large_image" },
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
-  icons: {
-    icon: '/images/a-khan-logo.png',
-    shortcut: '/images/a-khan-logo.png',
-    apple: '/images/a-khan-logo.png',
+  verification: {
+    // Paste the code from Google Search Console → Settings → Ownership verification → HTML tag
+    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION } : undefined,
   },
+  formatDetection: { telephone: true },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "MedicalClinic",
-    "name": "A-Khan Physiotherapy & Kinetic Expert Clinic",
-    "image": "https://akhanphysio.com/images/owner-pic.jpeg",
-    "url": "https://akhanphysio.com",
-    "telephone": "+923084687707",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "House #14, Mehar Fayyaz Colony, BB Block, Fateh Garh",
-      "addressLocality": "Lahore",
-      "addressRegion": "Punjab",
-      "postalCode": "54000",
-      "addressCountry": "PK"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 31.582045, 
-      "longitude": 74.329376 
-    },
-    "openingHoursSpecification": {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday"
-      ],
-      "opens": "15:00",
-      "closes": "22:00"
-    },
-    "sameAs": [
-      "https://www.facebook.com/akhanphysio", 
-      "https://www.instagram.com/akhanphysio"
-    ],
-    "priceRange": "$$"
-  };
+export const viewport: Viewport = {
+  themeColor: "#153e75",
+  width: "device-width",
+  initialScale: 1,
+};
 
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className={cn(
-        outfit.variable, 
-        plusJakarta.variable, 
-        "font-body antialiased bg-[#FCFAFA] text-[#1A1A1A]"
-      )}>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        {children}
+    <html lang="en-PK">
+      <body className={cn(outfit.variable, plusJakarta.variable)}>
+        <a href="#main" className="skip-link">Skip to main content</a>
+        <JsonLd data={[clinicSchema(), websiteSchema()]} />
+        <SiteHeader />
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <SiteFooter />
+        <ContactShortcuts />
+        <Analytics />
       </body>
     </html>
   );
