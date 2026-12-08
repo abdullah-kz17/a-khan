@@ -53,7 +53,7 @@ export const CLINIC = {
 
   google: {
     rating: 4.9,
-    reviewCount: 23,
+    reviewCount: 32,
     asOf: "December 2026", // update these three when the Google numbers change
     // Opens the clinic's Google Maps listing (CID from the original map embed)
     mapsUrl: "https://maps.google.com/?cid=17328822695756022363",
