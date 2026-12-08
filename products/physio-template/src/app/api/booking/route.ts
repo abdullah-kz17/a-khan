@@ -55,6 +55,20 @@ function clip(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+/** Single-line fields (used in the email subject): drop line breaks and other control characters. */
+function clipLine(value: unknown, max: number): string {
+  return clip(typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]+/g, " ") : value, max);
+}
+
+/**
+ * First name for the patient's acknowledgement email. Anyone can type any email address into the form,
+ * so only a plain name is echoed back: otherwise a spammer could make the clinic's domain send their text or links.
+ */
+function safeFirstName(name: string): string | null {
+  const first = name.split(/\s+/)[0] ?? "";
+  return /^[\p{L}][\p{L}\p{M}'-]{0,29}$/u.test(first) ? first : null;
+}
+
 function emailShell(heading: string, sub: string, inner: string, footer: string) {
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#0f172a">
@@ -112,15 +126,15 @@ export async function POST(request: Request) {
   }
 
   const booking: BookingInput = {
-    patientName: clip(body.patientName, LIMITS.name),
-    phone: clip(body.phone, LIMITS.phone),
-    email: clip(body.email, LIMITS.email) || undefined,
+    patientName: clipLine(body.patientName, LIMITS.name),
+    phone: clipLine(body.phone, LIMITS.phone),
+    email: clipLine(body.email, LIMITS.email) || undefined,
     date: clip(body.date, 10),
     time: clip(body.time, 20),
     service: clip(body.service, 100),
     doctor: clip(body.doctor, 60),
     visitType: clip(body.visitType, 30),
-    area: clip(body.area, LIMITS.area) || undefined,
+    area: clipLine(body.area, LIMITS.area) || undefined,
     message: clip(body.message, LIMITS.message) || undefined,
   };
 
@@ -200,7 +214,10 @@ export async function POST(request: Request) {
       ];
       const patientHtml = emailShell(
         "Request received",
-        `Thank you, ${escapeHtml(booking.patientName.split(" ")[0])}`,
+        (() => {
+          const first = safeFirstName(booking.patientName);
+          return first ? `Thank you, ${escapeHtml(first)}` : "Thank you";
+        })(),
         `<div style="border:1px solid #e2e8f0;border-top:0;padding:16px 16px 4px">
           <p style="font-size:15px;line-height:1.6;margin:0 0 12px">We've received your appointment request. We'll message you on WhatsApp during clinic hours (${CLINIC.hours.daysShort}, ${CLINIC.hours.display}) to confirm the time.</p>
         </div>
