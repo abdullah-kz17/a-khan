@@ -113,7 +113,7 @@ export default function BookingForm({ heading = "Book Your Appointment" }: { hea
       const response = await fetch("/api/booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, company: honeypot.current?.value ?? "", startedAt: startedAt.current }),
+        body: JSON.stringify({ ...form, hp: honeypot.current?.value ?? "", startedAt: startedAt.current }),
       });
       const data = await response.json().catch(() => ({}));
 
@@ -229,10 +229,21 @@ export default function BookingForm({ heading = "Book Your Appointment" }: { hea
               </div>
             ) : (
               <form onSubmit={submit} noValidate className="space-y-6">
-                {/* Honeypot: hidden from people, bots fill it in */}
+                {/* Honeypot: hidden from people, bots fill it in. The name and label must not look like
+                    anything browsers autofill (company, website, address…), or real visitors' requests are dropped. */}
                 <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-                  <label htmlFor="booking-company">Company</label>
-                  <input ref={honeypot} id="booking-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+                  <label htmlFor="bk-hp">Leave this empty</label>
+                  <input
+                    ref={honeypot}
+                    id="bk-hp"
+                    name="bk_hp"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-form-type="other"
+                  />
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2">

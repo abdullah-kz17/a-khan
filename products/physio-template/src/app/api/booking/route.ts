@@ -96,9 +96,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  // Spam traps: hidden "company" field must stay empty, and humans take a few seconds to fill the form.
+  // Spam traps: hidden "hp" field must stay empty, and humans take a few seconds to fill the form.
+  // Bots get a fake success; the log line lets the clinic see in Vercel → Logs why no email arrived.
   const startedAt = Number(body.startedAt);
-  if (clip(body.company, 200) || !startedAt || Date.now() - startedAt < MIN_FILL_MS) {
+  const trap = clip(body.hp, 200)
+    ? "hidden field filled"
+    : !startedAt
+      ? "missing start time"
+      : Date.now() - startedAt < MIN_FILL_MS
+        ? "submitted too fast"
+        : null;
+  if (trap) {
+    console.warn(`Booking dropped as spam (${trap}). No email sent.`);
     return NextResponse.json({ success: true }, { status: 200 }); // pretend success; tell bots nothing
   }
 
@@ -167,7 +176,7 @@ export async function POST(request: Request) {
 
   try {
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { data, error } = await resend.emails.send({
       from: FROM_EMAIL,
       to: [TO_EMAIL],
       replyTo: booking.email,
@@ -180,6 +189,7 @@ export async function POST(request: Request) {
       console.error("Resend error:", error);
       return NextResponse.json({ error: "We couldn't send your request.", fallback: true }, { status: 502 });
     }
+    console.info(`Booking email sent to clinic (Resend id ${data?.id ?? "unknown"}).`);
 
     // Optional acknowledgement to the patient. A failure here must not fail the booking.
     if (booking.email) {
