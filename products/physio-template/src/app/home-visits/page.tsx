@@ -6,9 +6,9 @@ import { Breadcrumbs, CtaBand, FaqList, PageHero } from "@/components/ui";
 import type { Faq } from "@/content/types";
 
 export const metadata = pageMeta({
-  title: "Physiotherapy Home Visits in Lahore",
+  title: "Physiotherapy at Home in Lahore – Home Visits",
   description:
-    "Physiotherapist home visits in Lahore for elderly, stroke, paralysis and post-surgery patients. Male and female DPT physiotherapists. Book on WhatsApp.",
+    "Physiotherapy home service in Lahore for elderly, stroke, paralysis and post-surgery patients. Male and female DPT physiotherapists. Book on WhatsApp.",
   path: "/home-visits",
 });
 
@@ -35,7 +35,7 @@ export default function HomeVisitsPage() {
       <PageHero
         eyebrow="Home visits"
         title="Physiotherapy home visits in Lahore"
-        intro="Professional physiotherapy in the comfort of your home, by the same DPT doctors who treat patients at our clinic."
+        intro="A physiotherapy home service across Lahore: professional treatment in the comfort of your home, by the same DPT doctors who treat patients at our clinic."
       >
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <a href={waHome} target="_blank" rel="noopener noreferrer" className="btn-whatsapp !py-4">

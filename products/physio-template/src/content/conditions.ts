@@ -651,16 +651,16 @@ export const CONDITIONS: ConditionContent[] = [
   {
     slug: "bells-palsy",
     illustration: "/images/illustrations/facial-palsy.webp",
-    localNames: ["laqwa", "chehre ka falij", "لقوہ", "چہرے کا فالج"],
+    localNames: ["laqwa", "lakwa", "chehre ka falij", "لقوہ", "چہرے کا فالج"],
     name: "Bell's Palsy",
-    title: "Bell's Palsy (Facial Palsy) Physiotherapy in Lahore",
+    title: "Bell's Palsy (Laqwa) Physiotherapy in Lahore",
     metaTitle: "Bell's Palsy (Laqwa) Physiotherapy in Lahore",
     metaDescription:
       "Physiotherapy for Bell's palsy (laqwa) in Lahore: facial exercises, massage and eye-care advice to help the face recover. See a doctor within 72 hours first.",
     summary: "Facial exercises and guidance to support recovery of the face after Bell's palsy.",
     reviewed: "2026-12-07",
     intro: [
-      "Bell's palsy is sudden weakness or drooping of one side of the face, caused by inflammation of the facial nerve. It usually comes on over a day or two. Most people recover fully, many within a few weeks to three months.",
+      "Bell's palsy is sudden weakness or drooping of one side of the face, caused by inflammation of the facial nerve. In Urdu it is called laqwa (لقوہ), also spelt lakwa: so laqwa in English is Bell's palsy, or facial palsy. It usually comes on over a day or two. Most people recover fully, many within a few weeks to three months.",
       "Please see a doctor as soon as possible, ideally within 72 hours. Steroid medicine works best when started early, and a doctor needs to rule out a stroke. Physiotherapy then helps the face recover, protects the eye and reduces the chance of unwanted facial movements later.",
     ],
     symptoms: [

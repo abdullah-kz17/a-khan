@@ -4,7 +4,9 @@
 // everywhere. Keep it identical to the Google Business Profile.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const SITE_URL = "https://akhanphysio.com";
+// Must match the primary domain in Vercel → Domains (akhanphysio.com 308-redirects to www).
+// Canonical tags, the sitemap and schema all use this; a mismatch makes Google index both hosts.
+export const SITE_URL = "https://www.akhanphysio.com";
 
 export const CLINIC = {
   name: "A-Khan Physiotherapy & Kinetic Expert Clinic",
